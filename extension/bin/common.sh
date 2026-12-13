@@ -25,7 +25,7 @@ screen_name() { i=$(( $1 + 1 )); set -- $SCREENS; eval echo \${$i}; }
 # http_get URL OUTFILE : plain HTTP via busybox wget, HTTPS via our static curl
 http_get() {
 	case "$1" in
-		https:*) [ -x $CURL ] || return 1; $CURL -sSf -m 25 -o "$2" -H "User-Agent: kindle-dashboard/0.3 (+https://github.com/shkp/kindle-dashboard)" "$1" ;;
+		https:*) [ -x $CURL ] || return 1; $CURL -sSf -m 25 -o "$2" -H "User-Agent: kindle-dashboard/0.3 (+https://github.com/shkp/kindle-home-dashboard)" "$1" ;;
 		*) wget -q -O "$2" "$1" ;;
 	esac
 }

@@ -1,4 +1,4 @@
-# kindle-dashboard
+# kindle-home-dashboard
 
 A TRMNL-style e-ink dashboard for a jailbroken **Kindle 4 Non-Touch** (firmware 4.1.x) that runs
 entirely on the Kindle: every screen makes one or two small API calls over WiFi and draws the result

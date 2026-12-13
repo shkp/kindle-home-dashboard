@@ -13,6 +13,7 @@ for (const line of fs.readFileSync(opsFile, 'utf8').split('\n')) {
   if (!line) continue;
   const p = line.split('|');
   if (p[0] === 'T') body += `<div style="position:absolute;left:${p[1]}px;top:${p[2]}px;font:${p[3]}px/1.0 ${fam(p[4])};white-space:nowrap">${esc(p.slice(5).join('|'))}</div>`;
+  else if (p[0] === 'W') body += '<div style="position:absolute;left:'+p[1]+'px;top:'+p[2]+'px;font:'+p[3]+'px/1.0 nb;color:#fff;white-space:nowrap">'+esc(p.slice(5).join('|'))+'</div>';
   else if (p[0] === 'P') body += `<div style="position:absolute;left:${p[1]}px;top:${p[2]}px;right:${p[6]}px;font:${p[3]}px/1.25 ${fam(p[4])}">${esc(p[5])}</div>`;
   else if (p[0] === 'C') body += `<div style="position:absolute;left:0;right:0;text-align:center;top:${p[2]}px;font:${p[3]}px/1.0 ${fam(p[4])}">${esc(p.slice(5).join('|'))}</div>`;
   else if (p[0] === 'R') body += `<div style="position:absolute;left:${p[1]}px;top:${p[2]}px;width:${p[3]}px;height:${p[4]}px;background:${GRAY[p[5]] || '#000'}"></div>`;

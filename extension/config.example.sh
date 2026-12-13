@@ -19,10 +19,10 @@ FLIGHTS_EVERY=900
 
 # Departures screen (Transitous API, live). Refreshed every 15 minutes while it is on screen.
 # Per stop: _ID (Transitous stop id, find it with /api/v1/geocode?type=STOP&text=...),
-# _NAME, _MODES (SUBWAY, SUBURBAN, TRAM, BUS; empty = all), _ROWS
+# _NAME, _MODES (SUBWAY, METRO = S-Bahn, TRAM, BUS; empty = all), _ROWS
 DEPARTURE_STOPS="hbf"
 DEPARTURES_EVERY=900
-hbf_ID="de-DELFI_de:02000:10950"; hbf_NAME="Hamburg Hbf  U + S"; hbf_MODES="SUBWAY,SUBURBAN"; hbf_ROWS=4
+hbf_ID="de-DELFI_de:02000:10950"; hbf_NAME="Hamburg Hbf  U + S"; hbf_MODES="SUBWAY,METRO,SUBURBAN"; hbf_ROWS=4
 
 # Buttons (Kindle 4 NT codes, from the built-in button test)
 #   left side: 104 top, 109 bottom. right side: 191. Home 102, Menu 139, Back 158, Keyboard 29
