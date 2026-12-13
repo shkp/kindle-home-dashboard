@@ -15,8 +15,8 @@ EOF2
 	rect 0 452 470 4
 	rect 466 452 4 102
 	txt 20 462 50 "$CITY" bold
-	txt 22 522 24 "$NLINES lines  ·  $NSTATIONS stations"
-	footer "Transit map" "$COUNTRY  ·  map data OpenStreetMap"
+	txt 22 520 26 "$COUNTRY"
+	footer "Transit map"
 	flush
 	TTL=$(( (day + 1) * 86400 - $(now) + 120 ))
 }
