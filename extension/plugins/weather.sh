@@ -39,14 +39,19 @@ aq_label() {
 	elif [ $1 -le 80 ]; then echo "Poor"; elif [ $1 -le 100 ]; then echo "Very poor"; else echo "Extremely poor"; fi
 }
 
+uv_label() {
+	if [ $1 -le 2 ]; then echo "LOW"; elif [ $1 -le 5 ]; then echo "MODERATE"
+	elif [ $1 -le 7 ]; then echo "HIGH"; elif [ $1 -le 10 ]; then echo "VERY HIGH"; else echo "EXTREME"; fi
+}
+
 render() {
 	eval "WEATHER_NAME=\"\$${INSTANCE}_NAME\" WEATHER_LAT=\$${INSTANCE}_LAT WEATHER_LON=\$${INSTANCE}_LON WEATHER_TZ=\$${INSTANCE}_TZ"
 	CSV=$CACHE/weather_$INSTANCE.csv
 	AQ=$CACHE/aq_$INSTANCE.csv
 	tz=$(echo $WEATHER_TZ | sed 's#/#%2F#g')
 	stale=""
-	if ! fresh $CSV 86400; then
-		url="http://api.open-meteo.com/v1/forecast?latitude=$WEATHER_LAT&longitude=$WEATHER_LON&timezone=$tz&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,is_day,wind_speed_10m,wind_direction_10m&hourly=temperature_2m,weather_code,precipitation_probability,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset&forecast_days=6&forecast_hours=13&format=csv"
+	if ! fresh $CSV 43200; then
+		url="http://api.open-meteo.com/v1/forecast?latitude=$WEATHER_LAT&longitude=$WEATHER_LON&timezone=$tz&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,is_day,wind_speed_10m,wind_direction_10m&hourly=temperature_2m,weather_code,precipitation_probability,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset,uv_index_max&forecast_days=6&forecast_hours=13&format=csv"
 		if http_get "$url" $RUN/wx.new && grep -q '^time,' $RUN/wx.new; then
 			mv $RUN/wx.new $CSV; stamp $CSV
 			aqurl="http://air-quality-api.open-meteo.com/v1/air-quality?latitude=$WEATHER_LAT&longitude=$WEATHER_LON&timezone=$tz&current=european_aqi,pm2_5,pm10,nitrogen_dioxide,ozone&format=csv"
@@ -58,7 +63,7 @@ render() {
 			TTL=600; return 1
 		fi
 	fi
-	ttl_left $CSV 86400
+	ttl_left $CSV 43200
 
 	eval "$(awk -f $DIR/plugins/weather.awk $CSV)"
 	AQI=""; [ -s $AQ ] && eval "$(awk -F, 'NR>1 && $1 ~ /^20/ {printf "AQI=%.0f PM25=%.0f PM10=%.0f NO2=%.0f O3=%.0f\n", $2, $3, $4, $5, $6}' $AQ)"
@@ -81,13 +86,13 @@ render() {
 		txt 575 80 30 "no data"
 	fi
 
-	# --- today: high / low / rain / feels like ---
+	# --- today: high / low / rain / feels like / UV ---
 	rect 30 336 740 3
-	txt 30 348 52 "$T_HI°" bold
-	txt 220 348 52 "$T_LO°" bold
-	txt 410 348 52 "$T_POP%" bold;  txt 412 414 22 "RAIN"
-	txt 600 348 52 "$C_FEEL°" bold; txt 602 414 22 "FEELS LIKE"
-	txt 32 414 22 "HIGH";           txt 222 414 22 "LOW"
+	txt 30 352 46 "$T_HI°" bold;    txt 32 414 22 "HIGH"
+	txt 170 352 46 "$T_LO°" bold;   txt 172 414 22 "LOW"
+	txt 310 352 46 "$T_POP%" bold;  txt 312 414 22 "RAIN"
+	txt 480 352 46 "$C_FEEL°" bold; txt 482 414 22 "FEELS LIKE"
+	txt 640 352 46 "${T_UV:--}" bold; txt 642 414 22 "UV $(uv_label ${T_UV:-0})"
 
 	# --- later today: +3h, +6h, +9h, +12h ---
 	rect 30 446 740 1 GRAY9

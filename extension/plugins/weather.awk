@@ -23,7 +23,7 @@ BEGIN { RS = ""; FS = "\n"; split("N NE E SE S SW W NW", DIRS, " ") }
 		} else if (sec == 4) {
 			k = i - 2
 			if (k == 0) {
-				print "T_HI=" r(f[3]) "; T_LO=" r(f[4]) "; T_POP=" f[5] "; T_RISE=" substr(f[6], 12, 5) "; T_SET=" substr(f[7], 12, 5)
+				print "T_HI=" r(f[3]) "; T_LO=" r(f[4]) "; T_POP=" f[5] "; T_RISE=" substr(f[6], 12, 5) "; T_SET=" substr(f[7], 12, 5) "; T_UV=" r(f[8])
 			} else if (k <= 5) {
 				j = k - 1
 				print "D" j "_NAME=" dow(substr(f[1], 1, 4) + 0, substr(f[1], 6, 2) + 0, substr(f[1], 9, 2) + 0) "; D" j "_CODE=" f[2] "; D" j "_HI=" r(f[3]) "; D" j "_LO=" r(f[4]) "; D" j "_POP=" f[5]

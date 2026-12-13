@@ -6,7 +6,7 @@ import sharp from 'sharp';
 import fs from 'fs';
 import path from 'path';
 
-const OUT = process.argv[2] || 'D:/extensions/dashboard/plugins/transit';
+const OUT = process.argv[2] || "C:/Users/shkp/kindle-trmnl/build/transit-png";
 const CACHE = 'C:/Users/shkp/kindle-trmnl/build/transit';
 fs.mkdirSync(OUT, { recursive: true });
 fs.mkdirSync(CACHE, { recursive: true });
@@ -51,15 +51,22 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 async function overpass(key, q) {
   const f = path.join(CACHE, key + '.json');
   if (fs.existsSync(f)) return JSON.parse(fs.readFileSync(f, 'utf8'));
-  for (let attempt = 0; attempt < 4; attempt++) {
-    const r = await fetch('https://overpass-api.de/api/interpreter', {
-      method: 'POST', body: 'data=' + encodeURIComponent(q),
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': 'kindle-dashboard-asset-generator' },
-    });
-    if (r.ok) { const t = await r.text(); fs.writeFileSync(f, t); await sleep(4000); return JSON.parse(t); }
-    console.log('  overpass', r.status, 'retrying'); await sleep(20000 * (attempt + 1));
+  const MIRRORS = ['https://overpass.private.coffee/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
+    'https://overpass.private.coffee/api/interpreter', 'https://overpass-api.de/api/interpreter'];
+  for (let attempt = 0; attempt < 8; attempt++) {
+    const url = MIRRORS[attempt % MIRRORS.length];
+    try {
+      const r = await fetch(url, {
+        method: 'POST', body: 'data=' + encodeURIComponent(q), signal: AbortSignal.timeout(200000),
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': 'kindle-dashboard-asset-generator' },
+      });
+      const t = await r.text();
+      if (r.ok && t.startsWith('{')) { fs.writeFileSync(f, t); await sleep(3000); return JSON.parse(t); }
+      console.log('  overpass', url.split('/')[2], r.status, 'retrying');
+    } catch (e) { console.log('  overpass', url.split('/')[2], e.message, 'retrying'); }
+    await sleep(8000);
   }
-  throw new Error('overpass failed for ' + key);
+  return null;
 }
 
 const lum = hex => {
@@ -67,13 +74,27 @@ const lum = hex => {
   const n = parseInt(m[1], 16); return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
 };
 
+const qRoutes = (bb, sbahn) => `[out:json][timeout:180];(rel[route~"^(subway|light_rail|monorail)$"](${bb});${sbahn ? `rel[route=train][network~"S-Bahn"](${bb});` : ''});out geom;`;
+const qWater = bb => `[out:json][timeout:180];(way[waterway=river](${bb});way[natural=coastline](${bb}););out geom;`;
+// prefetch everything with 4 parallel workers
+{
+  const jobs = [];
+  CITIES.forEach(([, , s, w, n, e, sbahn], i) => {
+    const id = String(i + 1).padStart(2, '0'), bb = `${s},${w},${n},${e}`;
+    jobs.push(() => overpass(`routes_${id}`, qRoutes(bb, sbahn)), () => overpass(`water_${id}`, qWater(bb)));
+  });
+  let next = 0;
+  await Promise.all([0, 1, 2, 3].map(async () => { while (next < jobs.length) { const j = jobs[next++]; await j(); } }));
+  console.log('prefetch done');
+}
 const list = [];
 for (let i = 0; i < CITIES.length; i++) {
   const [name, country, s, w, n, e, sbahn] = CITIES[i];
   const id = String(i + 1).padStart(2, '0');
   const bb = `${s},${w},${n},${e}`;
   const routes = await overpass(`routes_${id}`, `[out:json][timeout:180];(rel[route~"^(subway|light_rail|monorail)$"](${bb});${sbahn ? `rel[route=train][network~"S-Bahn"](${bb});` : ''});out geom;`);
-  const water = await overpass(`water_${id}`, `[out:json][timeout:180];(way[waterway=river](${bb});way[natural=coastline](${bb}););out geom;`);
+  if (!routes) { console.log(id, name, 'SKIPPED (no data)'); continue; }
+  const water = (await overpass(`water_${id}`, `[out:json][timeout:180];(way[waterway=river](${bb});way[natural=coastline](${bb}););out geom;`)) || { elements: [] };
 
   // projection: equirectangular scaled by cos(lat), fit bbox to the canvas (keeping aspect)
   const k = Math.cos((s + n) / 2 * Math.PI / 180);

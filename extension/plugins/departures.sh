@@ -30,7 +30,8 @@ render() {
 			awk -v NOW=$t -v MODES="$smodes" -v MAX=${srows:-2} -f $DIR/plugins/departures.awk $J > $RUN/dep.rows
 			while IFS='|' read mins line head; do
 				rect 20 $y 104 40
-				wtxt 30 $y 30 "$line"
+				rect 24 $((y + 4)) 96 32 WHITE
+				txt 32 $((y + 3)) 30 "$line" bold
 				txt 140 $((y + 1)) 32 "$head"
 				if [ "$mins" -eq 0 ]; then m="now"; else m="$mins min"; fi
 				txt 620 $y 36 "$m" bold
