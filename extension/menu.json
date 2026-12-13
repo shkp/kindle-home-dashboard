@@ -1,0 +1,14 @@
+{
+	"items": [
+		{
+			"name": "Dashboard",
+			"priority": 0,
+			"items": [
+				{"name": "Start dashboard", "priority": 1, "action": "/bin/sh", "params": "/mnt/us/extensions/dashboard/bin/start.sh", "exitmenu": true},
+				{"name": "Test connection", "priority": 2, "action": "/bin/sh", "params": "/mnt/us/extensions/dashboard/bin/nettest.sh"},
+				{"name": "Log button codes (30s)", "priority": 3, "action": "/bin/sh", "params": "/mnt/us/extensions/dashboard/bin/keytest.sh"},
+				{"name": "Stop dashboard", "priority": 4, "action": "/bin/sh", "params": "/mnt/us/extensions/dashboard/bin/stop.sh"}
+			]
+		}
+	]
+}

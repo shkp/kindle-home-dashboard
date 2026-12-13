@@ -1,0 +1,12 @@
+extension/config.sh
+extension/cache/
+extension/log.txt
+extension/bin/fbink
+extension/bin/kbd
+extension/bin/curl
+extension/bin/cacert.pem
+extension/fonts/
+extension/plugins/transit/
+extension/plugins/relief/
+extension/plugins/radar.png
+node_modules/
